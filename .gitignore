@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Recordings and captures are large; keep them out of git.
+data/clips/*
+!data/clips/README.md
+captures/
+calibration/*.local.json
+print/
+.DS_Store
