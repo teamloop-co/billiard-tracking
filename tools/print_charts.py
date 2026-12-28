@@ -15,7 +15,7 @@ Charts (see docs/calibration.md for how each is used):
                    Used to detect a bumped camera and re-solve the pose.
 
 Every page has a 100 mm scale bar. Print at "Actual size" / 100 %, measure the
-bar, and if it is off, pass the measurement to calibration (--print-scale).
+bar. A small overall error is harmless; see docs/calibration.md if one direction is stretched.
 A <chart>.json next to each PDF records the exact geometry the calibration
 code must use.
 """

@@ -32,13 +32,28 @@ uv run tools/camera_bringup.py record   --device 0 --mode 1920x1200@60 --seconds
 
 Results are in `$OUT/report.md`. The full checklist, with pass criteria, is in `docs/hardware.md`. For exposure and white balance control on macOS, build `uvc-util` first (instructions in the same file).
 
+## Calibrate
+
+With the camera mounted and focused:
+
+```sh
+uv run tools/calibrate.py lens             # move the printed Letter board around in view
+uv run tools/calibrate.py table            # type in tape measurements
+uv run tools/calibrate.py pose             # balls frozen to the cushions at the diamonds
+uv run tools/calibrate.py markers          # remember where the rail markers are
+uv run tools/calibrate.py validate pairs   # how accurate is it?
+uv run tools/calibrate.py check            # later: has the camera been bumped?
+```
+
+Add `--device` and `--mode` as in bring-up. Step by step: `docs/calibration.md`.
+
 ## Layout
 
 | Path | What |
 |---|---|
 | `docs/` | Architecture, calibration, tracking, hardware, milestones |
-| `src/billiard_tracking/` | Library: geometry and camera model, table-state messages, frame sources, synthetic frames |
-| `tools/` | Command-line tools: bring-up, chart printing |
+| `src/billiard_tracking/` | Library: geometry and camera model, calibration, ball measurement, table-state messages, frame sources, synthetic frames |
+| `tools/` | Command-line tools: bring-up, chart printing, calibration |
 | `tests/` | pytest. Synthetic clips always; every video in `data/clips/` too, when present |
 | `data/clips/` | Reference recordings, git-ignored |
 | `captures/` | Bring-up reports and samples, git-ignored |

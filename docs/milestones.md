@@ -23,6 +23,8 @@ Done when:
 
 ## M1: calibration
 
+Status: tools written and tested on simulated pictures (2026-12-28). The numbers below still have to be met on the real table.
+
 Work: lens calibration tool, table measurements, pose from cushion-frozen balls, rail-marker drift check, validation tool, a debug view showing the undistorted, table-aligned image with the table outline and diamonds drawn from the model.
 
 Done when:

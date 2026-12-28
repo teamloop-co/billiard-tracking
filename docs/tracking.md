@@ -12,11 +12,11 @@ Numbers below assume ≈ 36 px per ball and ≈ 1.6 mm per px (see `hardware.md`
 2. **Background.** An empty-table reference, the per-pixel median of a few seconds of the empty table with exposure and white balance locked. Kept per session, and refreshed slowly in areas confirmed empty.
 3. **Foreground.** Colour distance from the background in Lab, so that a darker patch of the same cloth colour (a shadow) is not foreground but a ball of a different colour is. Small morphology to clean the mask.
 4. **Candidates.** The expected ball radius in pixels at every table position comes from the camera model (it varies slightly across the frame). Candidates are peaks of the distance transform of the foreground mask near that radius, plus a circular Hough transform with a tight radius range as a second opinion. Peaks of the distance transform split touching balls, including a full rack.
-5. **Sub-pixel centre.** For each candidate, edge points are sampled along rays from the rough centre, at the expected radius, and a circle is fitted to them robustly (RANSAC, then least squares). Edge fits are used, not intensity centroids, because the bright highlights from the cans and the stripe pattern would pull a centroid.
+5. **Sub-pixel centre.** For each candidate, edge points are sampled along rays from the rough centre, at the expected radius, and the ball's viewing cone is fitted to them robustly (RANSAC, then least squares; `balls.py`). Edge fits are used, not intensity centroids, because the bright highlights from the cans and the stripe pattern would pull a centroid.
 6. **Map to table.** The fitted centre pixel goes through `CameraModel.pixels_to_table` at z = 28.575 mm, which removes lens distortion and parallax in one step.
 7. **Average while at rest.** When nothing is moving, each ball's position is averaged over the last N frames (around 15), and `sigma` reports the spread. This cuts pixel noise by about 4×.
 
-One subtle point: the outline of a sphere seen off-axis is a slightly elongated ellipse whose centre is not exactly the projection of the ball centre. At our geometry the error is well under 0.1 mm, so we ignore it, but it is noted here so nobody "fixes" the wrong thing later.
+One subtle point: the outline of a sphere seen off-axis is an ellipse, about 25 % longer than wide at the end rails, and its centre is not where the ball's centre projects. From 60" the difference is about 0.45 mm at the end rails. (An earlier version of this note said under 0.1 mm. That was wrong.) So `balls.py` does not fit a circle in the image: the rays that graze a sphere form a circular cone whose axis points exactly at the ball centre, and it fits that cone to the edge pixels.
 
 ### Accuracy budget (target: centres within 3 mm)
 

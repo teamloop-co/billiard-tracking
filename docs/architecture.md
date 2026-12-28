@@ -127,9 +127,18 @@ billiard_tracking/
     geometry.py         table constants, CameraModel, pixel <-> table mapping
     messages.py         table-state schema
     sources.py          frame sources: file, OpenCV camera, ffmpeg camera
-    synth.py            synthetic frames with ground truth, for tests
+    calibration.py      calibration files, table measurements, loading the calibrated camera
+    lens.py             lens calibration from ChArUco views
+    balls.py            find balls and measure their centres
+    pose.py             camera pose from cushion-frozen balls
+    markers.py          rail markers: bumped-camera detection and repair
+    validate.py         accuracy checks
+    overlay.py          table outline and top-down view for checking by eye
+    synth.py            simple synthetic frames, for plumbing tests
+    scene.py            ray-traced frames with exact geometry, for accuracy tests
   tools/
     camera_bringup.py   M0: modes, real frame rate, control locking, sample frames and clips
+    calibrate.py        M1: lens, table, pose, markers, check, validate, view
     print_charts.py     ChArUco boards and rail markers as exact-scale PDFs
   tests/                pytest; synthetic clips always, real clips from data/clips/ when present
   data/clips/           reference recordings (git-ignored)

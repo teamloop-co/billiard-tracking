@@ -11,6 +11,7 @@ from __future__ import annotations
 import platform
 import shutil
 import subprocess
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -179,3 +180,45 @@ def _read_exact(stream, n: int) -> bytes | None:
         chunks.append(b)
         got += len(b)
     return b"".join(chunks)
+
+
+class LatestFrame:
+    """Reads a live source on a thread and keeps only the newest frame.
+
+    For interactive tools whose loop is slower than the camera: without this,
+    frames queue up and the picture lags further and further behind.
+    """
+
+    def __init__(self, source: FrameSource):
+        self.source = source
+        self._frame: Frame | None = None
+        self._ended = False
+        self._new = threading.Condition()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def _run(self) -> None:
+        try:
+            for f in self.source:
+                with self._new:
+                    self._frame = f
+                    self._new.notify_all()
+                    if self._ended:
+                        return
+        finally:
+            with self._new:
+                self._ended = True
+                self._new.notify_all()
+
+    def get(self, after: int = -1, timeout: float = 5.0) -> Frame | None:
+        """The newest frame with index > after, waiting for it. None when the source has ended or stalled."""
+        with self._new:
+            self._new.wait_for(lambda: self._ended or (self._frame and self._frame.index > after), timeout)
+            f = self._frame
+            return f if f and f.index > after else None
+
+    def close(self) -> None:
+        with self._new:
+            self._ended = True
+        self.source.close()
+        self._thread.join(timeout=3)
